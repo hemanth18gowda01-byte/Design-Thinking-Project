@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare IoT - Hospital Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='hospital-style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar hospital-sidebar">
+            <div class="logo">
+                <h2>Lisafe</h2>
+                <p>Hospital Portal</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#dashboard" onclick="showSection('dashboard')" class="active">📊 Dashboard</a></li>
+                <li><a href="#hospital-info" onclick="showSection('hospital-info')">🏥 Hospital Info</a></li>
+                <li><a href="#beds" onclick="showSection('beds')">🛏️ Bed Management</a></li>
+                <li><a href="#doctors" onclick="showSection('doctors')">👨‍⚕️ Doctors</a></li>
+                <li><a href="#appointments" onclick="showSection('appointments')">📅 Appointments</a></li>
+                <li><a href="#patients" onclick="showSection('patients')">👥 Patient Records</a></li>
+                <li><a href="#emergency" onclick="showSection('emergency')">🚨 Emergency</a></li>
+                <li><a href="#reports" onclick="showSection('reports')">📄 Reports</a></li>
+                <li><a href="#logout" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="section-title">Hospital Dashboard</h1>
+                <div class="header-right">
+                    <span id="hospital-name">Hospital</span>
+                    <button class="btn-icon" onclick="showEmergencies()">🚨 <span id="emergency-count">0</span></button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <!-- Key Metrics -->
+                    <div class="card">
+                        <h3>Hospital Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <p class="stat-label">Available Beds</p>
+                                <p class="stat-value" id="available-beds">--</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">ICU Beds</p>
+                                <p class="stat-value" id="icu-beds">--</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Total Doctors</p>
+                                <p class="stat-value" id="total-doctors">--</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Today's Appointments</p>
+                                <p class="stat-value" id="today-appointments">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bed Occupancy Chart -->
+                    <div class="card">
+                        <h3>Bed Occupancy</h3>
+                        <canvas id="bedOccupancyChart"></canvas>
+                    </div>
+
+                    <!-- Recent Emergencies -->
+                    <div class="card emergency-card">
+                        <h3>Active Emergencies</h3>
+                        <div id="emergency-list">
+                            <p>No active emergencies</p>
+                        </div>
+                    </div>
+
+                    <!-- Patient Arrivals -->
+                    <div class="card">
+                        <h3>Patient Arrivals (7 days)</h3>
+                        <canvas id="arrivalsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hospital Info Section -->
+            <section id="hospital-info" class="section">
+                <div class="card">
+                    <h3>Hospital Information</h3>
+                    <form onsubmit="updateHospitalInfo(event)">
+                        <div class="form-group">
+                            <label for="hosp-name">Hospital Name</label>
+                            <input type="text" id="hosp-name" required placeholder="Hospital name" title="Hospital name">
+                        </div>
+                        <div class="form-group">
+                            <label for="hosp-address">Address</label>
+                            <textarea id="hosp-address" required placeholder="Full address" title="Hospital address"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hosp-city">City</label>
+                                <input type="text" id="hosp-city" placeholder="City" title="City">
+                            </div>
+                            <div class="form-group">
+                                <label for="hosp-state">State</label>
+                                <input type="text" id="hosp-state" placeholder="State" title="State">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hosp-phone">Phone</label>
+                                <input type="tel" id="hosp-phone" placeholder="Phone" title="Phone number">
+                            </div>
+                            <div class="form-group">
+                                <label for="hosp-email">Email</label>
+                                <input type="email" id="hosp-email" placeholder="Email" title="Email address">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="hosp-website">Website</label>
+                            <input type="url" id="hosp-website" placeholder="https://example.com" title="Website URL">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="ambulance-available">
+                                Ambulance Available
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">Update Hospital Info</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Bed Management Section -->
+            <section id="beds" class="section">
+                <div class="card">
+                    <h3>Update Bed Availability</h3>
+                    <div class="form-grid">
+                        <div class="bed-type-card">
+                            <h4>General Beds</h4>
+                            <input type="number" id="general-total" placeholder="Total" min="0">
+                            <input type="number" id="general-available" placeholder="Available" min="0">
+                            <input type="number" id="general-price" placeholder="Price/Day" min="0" step="100">
+                            <button class="btn-primary" onclick="updateBedType('general')">Update</button>
+                        </div>
+                        <div class="bed-type-card">
+                            <h4>Semi-Special Beds</h4>
+                            <input type="number" id="semi-total" placeholder="Total" min="0">
+                            <input type="number" id="semi-available" placeholder="Available" min="0">
+                            <input type="number" id="semi-price" placeholder="Price/Day" min="0" step="100">
+                            <button class="btn-primary" onclick="updateBedType('semi_special')">Update</button>
+                        </div>
+                        <div class="bed-type-card">
+                            <h4>Special Beds</h4>
+                            <input type="number" id="special-total" placeholder="Total" min="0">
+                            <input type="number" id="special-available" placeholder="Available" min="0">
+                            <input type="number" id="special-price" placeholder="Price/Day" min="0" step="100">
+                            <button class="btn-primary" onclick="updateBedType('special')">Update</button>
+                        </div>
+                        <div class="bed-type-card">
+                            <h4>ICU Beds</h4>
+                            <input type="number" id="icu-total" placeholder="Total" min="0">
+                            <input type="number" id="icu-available" placeholder="Available" min="0">
+                            <input type="number" id="icu-price" placeholder="Price/Day" min="0" step="100">
+                            <button class="btn-primary" onclick="updateBedType('icu')">Update</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Bed Status</h3>
+                    <table id="bed-status-table">
+                        <thead>
+                            <tr>
+                                <th>Bed Type</th>
+                                <th>Total</th>
+                                <th>Available</th>
+                                <th>Occupied</th>
+                                <th>Occupancy %</th>
+                                <th>Price/Day</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bed-status-body">
+                            <tr><td colspan="6">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Doctors Section -->
+            <section id="doctors" class="section">
+                <div class="card">
+                    <h3>Add Doctor</h3>
+                    <form onsubmit="addDoctor(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="doctor-name">Name</label>
+                                <input type="text" id="doctor-name" required placeholder="Full name" title="Doctor name">
+                            </div>
+                            <div class="form-group">
+                                <label for="doctor-specialization">Specialization</label>
+                                <input type="text" id="doctor-specialization" required placeholder="e.g., Cardiology" title="Specialization">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="doctor-phone">Phone</label>
+                                <input type="tel" id="doctor-phone" placeholder="Phone" title="Phone number">
+                            </div>
+                            <div class="form-group">
+                                <label for="doctor-email">Email</label>
+                                <input type="email" id="doctor-email" placeholder="Email" title="Email address">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="doctor-consultation">Consultation Fee</label>
+                                <input type="number" id="doctor-consultation" step="100" placeholder="Fee" title="Consultation fee">
+                            </div>
+                            <div class="form-group">
+                                <label for="doctor-treatment">Treatment Fee</label>
+                                <input type="number" id="doctor-treatment" step="100" placeholder="Fee" title="Treatment fee">
+                            </div>
+                            <div class="form-group">
+                                <label for="doctor-operation">Operation Fee</label>
+                                <input type="number" id="doctor-operation" step="100" placeholder="Fee" title="Operation fee">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Doctor</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Doctors List</h3>
+                    <div id="doctors-list"></div>
+                </div>
+            </section>
+
+            <!-- Appointments Section -->
+            <section id="appointments" class="section">
+                <div class="card">
+                    <h3>Hospital Appointments</h3>
+                    <table id="appointments-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                                <th>Ambulance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointments-body">
+                            <tr><td colspan="6">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Patient Records Section -->
+            <section id="patients" class="section">
+                <div class="card">
+                    <h3>Patient Records</h3>
+                    <div class="search-box">
+                        <input type="text" id="patient-search" placeholder="Search patient...">
+                        <button class="btn-secondary" onclick="searchPatients()">Search</button>
+                    </div>
+                    <div id="patient-records"></div>
+                </div>
+            </section>
+
+            <!-- Emergency Section -->
+            <section id="emergency" class="section">
+                <div class="card emergency-card">
+                    <h3>Active Emergencies</h3>
+                    <div id="all-emergencies"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Emergency Management</h3>
+                    <form onsubmit="recordEmergency(event)">
+                        <div class="form-group">
+                            <label for="emergency-patient-id">Patient ID</label>
+                            <input type="number" id="emergency-patient-id" required placeholder="Patient ID" title="Patient ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="emergency-type">Emergency Type</label>
+                            <select id="emergency-type" title="Select emergency type" aria-label="Emergency type">
+                                <option value="cardiac">Cardiac Emergency</option>
+                                <option value="respiratory">Respiratory Emergency</option>
+                                <option value="trauma">Trauma</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="emergency-bed-type">Assign Bed Type</label>
+                            <select id="emergency-bed-type" title="Select bed type" aria-label="Emergency bed type">
+                                <option value="general">General</option>
+                                <option value="semi_special">Semi-Special</option>
+                                <option value="special">Special</option>
+                                <option value="icu">ICU</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary btn-danger">Register Emergency</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="card">
+                    <h3>Hospital Reports</h3>
+                    <div class="report-buttons">
+                        <button class="btn-secondary" onclick="generateOccupancyReport()">Occupancy Report</button>
+                        <button class="btn-secondary" onclick="generateRevenueReport()">Revenue Report</button>
+                        <button class="btn-secondary" onclick="generatePatientReport()">Patient Report</button>
+                        <button class="btn-secondary" onclick="generateEmergencyReport()">Emergency Report</button>
+                    </div>
+                    <div id="report-container"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div id="emergency-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('emergency-modal')">&times;</span>
+            <h2>Active Emergencies</h2>
+            <div id="emergency-details"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='hospital-script.js') }}"></script>
+</body>
+</html>

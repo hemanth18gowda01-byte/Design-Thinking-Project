@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare IoT - Patient Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='patient-style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Lisafe</h2>
+                <p>Health Monitor</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#dashboard" onclick="showSection('dashboard')" class="active">📊 Dashboard</a></li>
+                <li><a href="#health-data" onclick="showSection('health-data')">❤️ Health Data</a></li>
+                <li><a href="#predictions" onclick="showSection('predictions')">🔮 Predictions</a></li>
+                <li><a href="#doctor-ai" onclick="showSection('doctor-ai')">Doctor AI</a></li>
+                <li><a href="#prescriptions" onclick="showSection('prescriptions')">💊 Prescriptions</a></li>
+                <li><a href="#appointments" onclick="showSection('appointments')">📅 Appointments</a></li>
+                <li><a href="#hospitals" onclick="showSection('hospitals')">🏥 Hospitals</a></li>
+                <li><a href="#pharmacy" onclick="showSection('pharmacy')">🛒 Pharmacy</a></li>
+                <li><a href="#blood-bank" onclick="showSection('blood-bank')">🩸 Blood Bank</a></li>
+                <li><a href="#family" onclick="showSection('family')">👨‍👩‍👧 Family</a></li>
+                <li><a href="#profile" onclick="showSection('profile')">👤 Profile</a></li>
+                <li><a href="#logout" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="section-title">Dashboard</h1>
+                <div class="header-right">
+                    <span id="user-name">Welcome, User</span>
+                    <button class="btn-icon" onclick="showNotifications()">🔔 <span id="alert-count">0</span></button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <!-- Health Score Card -->
+                    <div class="card">
+                        <h3>Health Score</h3>
+                        <div class="health-score">
+                            <canvas id="healthScoreChart"></canvas>
+                            <p id="score-text">Loading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Metrics -->
+                    <div class="card">
+                        <h3>Real-Time Metrics</h3>
+                        <div class="metrics-grid">
+                            <div class="metric">
+                                <p class="metric-label">Heart Rate</p>
+                                <p class="metric-value" id="heart-rate">-- bpm</p>
+                                <p class="metric-status" id="hr-status">Normal</p>
+                            </div>
+                            <div class="metric">
+                                <p class="metric-label">SpO2</p>
+                                <p class="metric-value" id="spo2">-- %</p>
+                                <p class="metric-status" id="spo2-status">Normal</p>
+                            </div>
+                            <div class="metric">
+                                <p class="metric-label">Temperature</p>
+                                <p class="metric-value" id="temperature">-- °C</p>
+                                <p class="metric-status" id="temp-status">Normal</p>
+                            </div>
+                            <div class="metric">
+                                <p class="metric-label">Device Status</p>
+                                <p class="metric-value" id="device-status">Offline</p>
+                                <p class="metric-status">Check Connection</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Summary -->
+                    <div class="card alert-summary">
+                        <h3>Alerts</h3>
+                        <div id="alert-summary">
+                            <p>No active alerts</p>
+                        </div>
+                    </div>
+
+                    <!-- Daily Trend -->
+                    <div class="card">
+                        <h3>Daily Trend (7 days)</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Health Data Section -->
+            <section id="health-data" class="section">
+                <div class="card">
+                    <h3>Health Metrics History</h3>
+                    <div class="filters">
+                        <label for="filter-date" class="sr-only">Filter Date</label>
+                        <input type="date" id="filter-date" onchange="loadHealthMetrics()" title="Filter by date" aria-label="Filter date">
+                        <label for="filter-type" class="sr-only">Metric Type</label>
+                        <select id="filter-type" onchange="loadHealthMetrics()" title="Filter by metric type" aria-label="Filter metric type">
+                            <option value="all">All Metrics</option>
+                            <option value="heart_rate">Heart Rate</option>
+                            <option value="spo2">SpO2</option>
+                            <option value="temperature">Temperature</option>
+                        </select>
+                    </div>
+                    <table id="metrics-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Heart Rate</th>
+                                <th>SpO2</th>
+                                <th>Temperature</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="metrics-body">
+                            <tr><td colspan="5">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>Connect Your Device</h3>
+                    <div class="device-setup">
+                        <p>Connect your smartwatch or health device to start tracking</p>
+                        <input type="text" id="device-id" placeholder="Enter Device ID" title="Device identifier" aria-label="Device ID">
+                        <label for="device-type" class="sr-only">Device Type</label>
+                        <select id="device-type" title="Select device type" aria-label="Device type">
+                            <option value="smartwatch">Smartwatch</option>
+                            <option value="fitness_band">Fitness Band</option>
+                            <option value="chest_strap">Chest Strap</option>
+                            <option value="bp_monitor">BP Monitor</option>
+                        </select>
+                        <button class="btn-primary" onclick="connectDevice()">Connect Device</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Predictions Section -->
+            <section id="predictions" class="section">
+                <div class="card">
+                    <h3>Health Risk Assessment</h3>
+                    <div id="predictions-container">
+                        <p>Loading predictions...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Daily Health Questionnaire (8 PM)</h3>
+                    <form onsubmit="submitQuestionnaire(event)">
+                        <div class="form-group">
+                            <label for="food-input">What did you eat today?</label>
+                            <textarea id="food-input" required placeholder="e.g., Breakfast: oats; Lunch: salad" title="Describe what you ate today"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="symptoms-input">Any unusual symptoms?</label>
+                            <textarea id="symptoms-input" placeholder="e.g., headache, dizziness" title="List any symptoms"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="diet-input">Describe your diet</label>
+                            <textarea id="diet-input" placeholder="e.g., vegetarian, high-protein" title="Describe your diet"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Submit Daily Report</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Doctor AI Section -->
+            <section id="doctor-ai" class="section">
+                <div class="card ai-card">
+                    <h3>Doctor AI Assistant</h3>
+                    <div id="chat-messages" class="chat-messages">
+                        <div class="chat-message assistant">
+                            I can review your saved vitals and symptoms, explain warning signs, and suggest the safest next step. For chest pain, severe breathing difficulty, fainting, stroke symptoms, or very low oxygen, seek emergency care immediately.
+                        </div>
+                    </div>
+                    <form class="chat-form" onsubmit="sendDoctorChat(event)">
+                        <label for="chat-input" class="sr-only">Ask Doctor AI</label>
+                        <textarea id="chat-input" rows="3" placeholder="Example: My SpO2 is 92 and I feel breathless. What should I do?" required></textarea>
+                        <button type="submit" class="btn-primary">Ask Doctor AI</button>
+                    </form>
+                    <p id="chat-status" class="chat-status"></p>
+                </div>
+            </section>
+
+            <!-- Prescriptions Section -->
+            <section id="prescriptions" class="section">
+                <div class="card">
+                    <h3>Your Prescriptions</h3>
+                    <div id="prescriptions-container">
+                        <p>Loading prescriptions...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Request Prescription</h3>
+                    <p>Based on our AI analysis, recommended medicines are shown below</p>
+                    <button class="btn-primary" onclick="requestPrescription()">Get AI-Recommended Medicines</button>
+                </div>
+            </section>
+
+            <!-- Appointments Section -->
+            <section id="appointments" class="section">
+                <div class="card">
+                    <h3>Your Appointments</h3>
+                    <div id="appointments-container">
+                        <p>Loading appointments...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Book New Appointment</h3>
+                    <form onsubmit="bookAppointment(event)">
+                        <div class="form-group">
+                            <label for="hospital-select">Select Hospital</label>
+                            <select id="hospital-select" required title="Choose a hospital" aria-label="Hospital">
+                                <option value="">-- Select Hospital --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="doctor-select">Select Doctor</label>
+                            <select id="doctor-select" required title="Choose a doctor" aria-label="Doctor">
+                                <option value="">-- Select Hospital First --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-date">Appointment Date & Time</label>
+                            <input type="datetime-local" id="appointment-date" required title="Select date and time" aria-label="Date and time">
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-notes">Notes</label>
+                            <textarea id="appointment-notes" placeholder="Any specific concerns or symptoms?" title="Additional notes"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="ambulance-check">
+                                <input type="checkbox" id="ambulance-check" title="Request ambulance" aria-label="Request ambulance">
+                                Request Ambulance
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">Book Appointment</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Hospitals Section -->
+            <section id="hospitals" class="section">
+
+                <div class="card">
+                    <h3>Find & Book Hospital</h3>
+                    <div class="filters">
+                        <input type="text" id="hospital-search" placeholder="Search hospital...">
+                        <button class="btn-secondary" onclick="searchHospitals()">Search</button>
+                    </div>
+                    <div id="hospitals-container">
+                        <p>Loading hospitals...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pharmacy Section -->
+            <section id="pharmacy" class="section">
+                <div class="card">
+                    <h3>Buy Medicines Online</h3>
+                    <div class="filters">
+                        <input type="text" id="medicine-search" placeholder="Search medicine...">
+                        <button class="btn-secondary" onclick="searchMedicines()">Search</button>
+                    </div>
+                    <div id="medicines-container">
+                        <p>Search for medicines available near you</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Blood Bank Section -->
+            <section id="blood-bank" class="section">
+                <div class="card">
+                    <h3>Blood Bank Emergency</h3>
+                        <div class="emergency-form">
+                        <label for="blood-type">Blood Type Needed:</label>
+                        <select id="blood-type" title="Select blood type" aria-label="Blood type" onchange="loadBloodAvailability()">
+                            <option>O+</option>
+                            <option>O-</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                        </select>
+                        <label for="blood-units">Units Needed:</label>
+                        <input type="number" id="blood-units" min="1" value="1" title="Number of blood units needed" aria-label="Blood units">
+                        <label for="blood-urgency">Urgency:</label>
+                        <select id="blood-urgency" title="Select urgency level" aria-label="Blood urgency">
+                            <option value="routine">Routine</option>
+                            <option value="urgent">Urgent</option>
+                            <option value="emergency" selected>Emergency</option>
+                        </select>
+                        <button class="btn-primary" onclick="requestBlood()">Request Blood</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Available Blood</h3>
+                    <div id="blood-availability">
+                        <p>Checking availability...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Family Section -->
+            <section id="family" class="section">
+                <div class="card">
+                    <h3>Emergency Contacts</h3>
+                        <div class="family-form">
+                        <input type="text" id="member-name" placeholder="Name" title="Family member name" aria-label="Family member name">
+                        <input type="text" id="member-relationship" placeholder="Relationship" title="Relationship to user" aria-label="Relationship">
+                        <input type="tel" id="member-phone" placeholder="Phone" title="Phone number" aria-label="Phone">
+                        <input type="email" id="member-email" placeholder="Email" title="Email address" aria-label="Email">
+                        <button class="btn-primary" onclick="addFamilyMember()">Add Member</button>
+                    </div>
+                    <div id="family-members">
+                        <p>Loading family members...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="section">
+                <div class="card">
+                    <h3>Your Profile</h3>
+                    <form onsubmit="updateProfile(event)">
+                        <div class="form-group">
+                            <label for="first-name">First Name</label>
+                            <input type="text" id="first-name" placeholder="First name" title="First name">
+                        </div>
+                        <div class="form-group">
+                            <label for="last-name">Last Name</label>
+                            <input type="text" id="last-name" placeholder="Last name" title="Last name">
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" placeholder="Age" title="Age">
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" title="Select gender" aria-label="Gender">
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="medical-history">Medical History</label>
+                            <textarea id="medical-history" placeholder="Past illnesses, surgeries" title="Medical history"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="allergies">Allergies</label>
+                            <textarea id="allergies" placeholder="List allergies" title="Allergies"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Profile</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notification-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('notification-modal')">&times;</span>
+            <h2>Alerts & Notifications</h2>
+            <div id="notifications-list"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='patient-script.js') }}"></script>
+</body>
+</html>

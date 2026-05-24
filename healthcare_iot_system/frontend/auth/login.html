@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lisafe Login</title>
+    <link rel="stylesheet" href="/auth-static/auth-style.css">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="auth-panel">
+            <div class="brand">
+                <h1>Lisafe</h1>
+                <p>Healthcare IoT System</p>
+            </div>
+
+            <form class="auth-form" onsubmit="loginDemo(event)">
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="you@example.com" required>
+
+                <label for="password">Password</label>
+                <input id="password" type="password" value="test123" required>
+
+                <button type="submit">Sign In</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="/auth-static/auth.js"></script>
+</body>
+</html>

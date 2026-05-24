@@ -1,0 +1,133 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: #eef4f8;
+    color: #172033;
+}
+
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.auth-panel,
+.selector-panel {
+    width: min(100%, 460px);
+    background: #ffffff;
+    border: 1px solid #d9e2ea;
+    border-radius: 8px;
+    box-shadow: 0 18px 45px rgba(23, 32, 51, 0.12);
+    padding: 32px;
+}
+
+.selector-panel {
+    width: min(100%, 760px);
+}
+
+.brand {
+    margin-bottom: 28px;
+}
+
+.brand h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    color: #1565c0;
+    margin-bottom: 8px;
+}
+
+.brand p {
+    color: #607286;
+    font-size: 15px;
+}
+
+.auth-form {
+    display: grid;
+    gap: 12px;
+}
+
+label {
+    font-weight: 600;
+    color: #2d3a4f;
+}
+
+input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #c8d4df;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+button {
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.auth-form button {
+    margin-top: 10px;
+    padding: 13px 18px;
+    background: #1565c0;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.role-grid button {
+    min-height: 150px;
+    padding: 18px;
+    text-align: left;
+    background: #f8fbfd;
+    border: 1px solid #d9e2ea;
+    color: #172033;
+}
+
+.role-grid button:hover {
+    border-color: #1565c0;
+    box-shadow: 0 10px 24px rgba(21, 101, 192, 0.12);
+}
+
+.role-grid span {
+    display: block;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.role-grid small {
+    display: block;
+    color: #607286;
+    line-height: 1.45;
+}
+
+.secondary-action {
+    margin-top: 22px;
+    padding: 11px 16px;
+    background: #e8eef4;
+    color: #2d3a4f;
+}
+
+@media (max-width: 720px) {
+    .role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-panel,
+    .selector-panel {
+        padding: 24px;
+    }
+}

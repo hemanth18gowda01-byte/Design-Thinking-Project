@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare IoT - Pharmacy & Blood Bank Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='pharmacy-style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar pharmacy-sidebar">
+            <div class="logo">
+                <h2>Lisafe</h2>
+                <p>Pharmacy Portal</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#dashboard" onclick="showSection('dashboard')" class="active">📊 Dashboard</a></li>
+                <li><a href="#organization" onclick="showSection('organization')">🏥 Organization</a></li>
+                <li><a href="#medicines" onclick="showSection('medicines')">💊 Medicines</a></li>
+                <li><a href="#blood-inventory" onclick="showSection('blood-inventory')">🩸 Blood Inventory</a></li>
+                <li><a href="#orders" onclick="showSection('orders')">📦 Orders</a></li>
+                <li><a href="#requests" onclick="showSection('requests')">🚨 Requests</a></li>
+                <li><a href="#sales" onclick="showSection('sales')">💰 Sales</a></li>
+                <li><a href="#reports" onclick="showSection('reports')">📄 Reports</a></li>
+                <li><a href="#logout" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="section-title">Dashboard</h1>
+                <div class="header-right">
+                    <span id="org-name">Pharmacy</span>
+                    <button class="btn-icon" onclick="showUrgentRequests()">🔔 <span id="urgent-count">0</span></button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <!-- Key Metrics -->
+                    <div class="card">
+                        <h3>Organization Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <p class="stat-label">Total Medicines</p>
+                                <p class="stat-value" id="total-medicines">--</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Low Stock Items</p>
+                                <p class="stat-value" id="low-stock">--</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Blood Units Available</p>
+                                <p class="stat-value" id="blood-units">--</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Today's Sales</p>
+                                <p class="stat-value" id="today-sales">₹--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Status Chart -->
+                    <div class="card">
+                        <h3>Stock Status Overview</h3>
+                        <canvas id="stockChart"></canvas>
+                    </div>
+
+                    <!-- Urgent Requests -->
+                    <div class="card urgent-card">
+                        <h3>Urgent Requests</h3>
+                        <div id="urgent-requests-list">
+                            <p>No urgent requests</p>
+                        </div>
+                    </div>
+
+                    <!-- Daily Sales -->
+                    <div class="card">
+                        <h3>Sales Trend (7 days)</h3>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Organization Info Section -->
+            <section id="organization" class="section">
+                <div class="card">
+                    <h3>Organization Information</h3>
+                    <form onsubmit="updateOrgInfo(event)">
+                        <div class="form-group">
+                            <label for="org-name-input">Organization Name</label>
+                            <input type="text" id="org-name-input" required placeholder="Pharmacy/Blood Bank name" title="Organization name">
+                        </div>
+                        <div class="form-group">
+                            <label for="org-type">Organization Type</label>
+                            <select id="org-type" title="Select organization type" aria-label="Organization type">
+                                <option value="pharmacy">Pharmacy</option>
+                                <option value="blood_bank">Blood Bank</option>
+                                <option value="medical_store">Medical Store</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="org-address">Address</label>
+                            <textarea id="org-address" required placeholder="Full address" title="Organization address"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="org-city">City</label>
+                                <input type="text" id="org-city" placeholder="City" title="City">
+                            </div>
+                            <div class="form-group">
+                                <label for="org-state">State</label>
+                                <input type="text" id="org-state" placeholder="State" title="State">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="org-phone">Phone</label>
+                                <input type="tel" id="org-phone" placeholder="Phone" title="Phone number">
+                            </div>
+                            <div class="form-group">
+                                <label for="org-email">Email</label>
+                                <input type="email" id="org-email" placeholder="Email" title="Email address">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="org-website">Website</label>
+                            <input type="url" id="org-website" placeholder="https://example.com" title="Website URL">
+                        </div>
+                        <button type="submit" class="btn-primary">Update Organization</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Medicines Section -->
+            <section id="medicines" class="section">
+                <div class="card">
+                    <h3>Add/Update Medicine</h3>
+                    <form onsubmit="addMedicine(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="medicine-name">Medicine Name</label>
+                                <input type="text" id="medicine-name" required placeholder="Medicine name" title="Medicine name">
+                            </div>
+                            <div class="form-group">
+                                <label for="medicine-dosage">Dosage</label>
+                                <input type="text" id="medicine-dosage" placeholder="e.g., 500mg" title="Dosage">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="medicine-quantity">Quantity in Stock</label>
+                                <input type="number" id="medicine-quantity" min="0" placeholder="0" title="Quantity">
+                            </div>
+                            <div class="form-group">
+                                <label for="medicine-price">Price (₹)</label>
+                                <input type="number" id="medicine-price" min="0" step="0.01" placeholder="0.00" title="Price">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="medicine-expiry">Expiry Date</label>
+                                <input type="date" id="medicine-expiry" title="Expiry date">
+                            </div>
+                            <div class="form-group">
+                                <label for="medicine-category">Category</label>
+                                <input type="text" id="medicine-category" placeholder="e.g., Antibiotic" title="Category">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="medicine-description">Description</label>
+                            <textarea id="medicine-description" placeholder="Medicine description" title="Medicine description"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Medicine</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Medicines Inventory</h3>
+                    <div class="search-box">
+                        <label for="medicine-search" class="sr-only">Search medicines</label>
+                        <input type="text" id="medicine-search" placeholder="Search medicine..." title="Search medicine">
+                        <button class="btn-secondary" onclick="searchMedicines()">Search</button>
+                    </div>
+                    <table id="medicines-table">
+                        <thead>
+                            <tr>
+                                <th>Medicine Name</th>
+                                <th>Dosage</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicines-body">
+                            <tr><td colspan="7">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Blood Inventory Section -->
+            <section id="blood-inventory" class="section">
+                <div class="card">
+                    <h3>Blood Inventory</h3>
+                    <div class="blood-grid">
+                        <div class="blood-type-card">
+                            <h4>O+ Blood</h4>
+                            <label for="blood-o-plus">Units:</label>
+                            <input type="number" id="blood-o-plus" min="0" value="0" title="O+ units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('O+')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>O- Blood</h4>
+                            <label for="blood-o-minus">Units:</label>
+                            <input type="number" id="blood-o-minus" min="0" value="0" title="O- units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('O-')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>A+ Blood</h4>
+                            <label for="blood-a-plus">Units:</label>
+                            <input type="number" id="blood-a-plus" min="0" value="0" title="A+ units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('A+')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>A- Blood</h4>
+                            <label for="blood-a-minus">Units:</label>
+                            <input type="number" id="blood-a-minus" min="0" value="0" title="A- units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('A-')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>B+ Blood</h4>
+                            <label for="blood-b-plus">Units:</label>
+                            <input type="number" id="blood-b-plus" min="0" value="0" title="B+ units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('B+')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>B- Blood</h4>
+                            <label for="blood-b-minus">Units:</label>
+                            <input type="number" id="blood-b-minus" min="0" value="0" title="B- units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('B-')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>AB+ Blood</h4>
+                            <label for="blood-ab-plus">Units:</label>
+                            <input type="number" id="blood-ab-plus" min="0" value="0" title="AB+ units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('AB+')">Update</button>
+                        </div>
+                        <div class="blood-type-card">
+                            <h4>AB- Blood</h4>
+                            <label for="blood-ab-minus">Units:</label>
+                            <input type="number" id="blood-ab-minus" min="0" value="0" title="AB- units">
+                            <button class="btn-primary btn-small" onclick="updateBloodStock('AB-')">Update</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Blood Stock Status</h3>
+                    <table id="blood-table">
+                        <thead>
+                            <tr>
+                                <th>Blood Type</th>
+                                <th>Available Units</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blood-body">
+                            <tr><td colspan="4">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="section">
+                <div class="card">
+                    <h3>Customer Orders</h3>
+                    <div class="search-box">
+                        <label for="order-search" class="sr-only">Search orders</label>
+                        <input type="text" id="order-search" placeholder="Search order..." title="Search order">
+                        <button class="btn-secondary" onclick="searchOrders()">Search</button>
+                    </div>
+                    <table id="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-body">
+                            <tr><td colspan="7">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Requests Section -->
+            <section id="requests" class="section">
+                <div class="card">
+                    <h3>Emergency Requests</h3>
+                    <div id="emergency-requests"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Medicine Prescription Requests</h3>
+                    <div id="medicine-requests"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Blood Request Fulfillment</h3>
+                    <div id="blood-requests"></div>
+                </div>
+            </section>
+
+            <!-- Sales Section -->
+            <section id="sales" class="section">
+                <div class="card">
+                    <h3>Sales Summary</h3>
+                    <div class="sales-summary">
+                        <div class="summary-stat">
+                            <p class="label">Today's Sales</p>
+                            <p class="value" id="today-sales-total">₹0</p>
+                        </div>
+                        <div class="summary-stat">
+                            <p class="label">This Week</p>
+                            <p class="value" id="week-sales-total">₹0</p>
+                        </div>
+                        <div class="summary-stat">
+                            <p class="label">This Month</p>
+                            <p class="value" id="month-sales-total">₹0</p>
+                        </div>
+                        <div class="summary-stat">
+                            <p class="label">Total Orders</p>
+                            <p class="value" id="total-orders-count">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Top Selling Medicines</h3>
+                    <table id="top-medicines">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Units Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-medicines-body">
+                            <tr><td colspan="3">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="card">
+                    <h3>Generate Reports</h3>
+                    <div class="report-buttons">
+                        <button class="btn-secondary" onclick="generateInventoryReport()">Inventory Report</button>
+                        <button class="btn-secondary" onclick="generateSalesReport()">Sales Report</button>
+                        <button class="btn-secondary" onclick="generateBloodReport()">Blood Stock Report</button>
+                        <button class="btn-secondary" onclick="generateExpiredReport()">Expired Items Report</button>
+                    </div>
+                    <div id="report-container"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Urgent Requests Modal -->
+    <div id="urgent-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('urgent-modal')">&times;</span>
+            <h2>Urgent Requests</h2>
+            <div id="urgent-details"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='pharmacy-script.js') }}"></script>
+</body>
+</html>

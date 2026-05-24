@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Interface - Lisafe</title>
+    <link rel="stylesheet" href="/auth-static/auth-style.css">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="selector-panel">
+            <div class="brand">
+                <h1>Choose Interface</h1>
+                <p>Select the dashboard you want to open</p>
+            </div>
+
+            <div class="role-grid">
+                <button type="button" onclick="openInterface('patient')">
+                    <span>Patient</span>
+                    <small>Health monitoring and IoT readings</small>
+                </button>
+                <button type="button" onclick="openInterface('hospital')">
+                    <span>Hospital</span>
+                    <small>Beds, doctors, appointments, emergency</small>
+                </button>
+                <button type="button" onclick="openInterface('pharmacy')">
+                    <span>Pharmacy</span>
+                    <small>Medicines, orders, and blood bank</small>
+                </button>
+            </div>
+
+            <button class="secondary-action" type="button" onclick="logoutDemo()">Sign Out</button>
+        </section>
+    </main>
+
+    <script src="/auth-static/auth.js"></script>
+</body>
+</html>
